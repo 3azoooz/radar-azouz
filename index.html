@@ -30,10 +30,12 @@ footer{text-align:center;color:#999;padding:24px;font-size:13px;line-height:1.9}
 <p class="sub">نرصد أقوى عروض أمازون السعودية ونزول الأسعار مرتين يوميًا</p>
 <div class="radar"><b id="maxd">--%</b></div>
 <p class="meta" id="updated">جارٍ تحميل العروض…</p>
+<p class="meta" id="count"></p>
 </header>
 <div class="controls">
 <input id="q" type="search" placeholder="ابحث عن منتج…">
 <select id="cat"><option value="">كل الفئات</option></select>
+<select id="aud"><option value="">الكل: نسائية ورجالية</option><option>نسائية ومنزلية</option><option>رجالية وإلكترونيات</option></select>
 <select id="sort">
 <option value="discount">الأقوى خصمًا</option>
 <option value="priceAsc">السعر: من الأقل</option>
@@ -47,9 +49,9 @@ footer{text-align:center;color:#999;padding:24px;font-size:13px;line-height:1.9}
 </footer>
 <script>
 let deals=[];
-const grid=document.getElementById('grid'),q=document.getElementById('q'),cat=document.getElementById('cat'),sort=document.getElementById('sort');
+const grid=document.getElementById('grid'),q=document.getElementById('q'),cat=document.getElementById('cat'),aud=document.getElementById('aud'),sort=document.getElementById('sort');
 function render(){
- let list=deals.filter(d=>(!cat.value||d.category===cat.value)&&d.title.includes(q.value.trim()));
+ let list=deals.filter(d=>(!cat.value||d.category===cat.value)&&(!aud.value||d.audience===aud.value)&&d.title.includes(q.value.trim()));
  if(sort.value==='discount')list.sort((a,b)=>b.discount-a.discount);
  if(sort.value==='priceAsc')list.sort((a,b)=>a.price-b.price);
  if(sort.value==='priceDesc')list.sort((a,b)=>b.price-a.price);
@@ -65,10 +67,11 @@ fetch('deals.json').then(r=>r.json()).then(data=>{
  deals=data.deals;
  document.getElementById('maxd').textContent='-'+Math.max(...deals.map(d=>d.discount))+'%';
  document.getElementById('updated').textContent='آخر تحديث: '+new Date(data.updated_at).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'});
+ document.getElementById('count').textContent='عدد العروض المرصودة: '+deals.length+' عرضًا';
  [...new Set(deals.map(d=>d.category))].forEach(c=>cat.insertAdjacentHTML('beforeend',`<option>${c}</option>`));
  render();
 });
-[q,cat,sort].forEach(el=>el.addEventListener('input',render));
+[q,cat,aud,sort].forEach(el=>el.addEventListener('input',render));
 </script>
 <!-- عدّاد زيارات خاص: فعّل GoatCounter المجاني وضع كود موقعك هنا، ولا يظهر أي رقم للزوار.
 <script data-goatcounter="https://YOURCODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
